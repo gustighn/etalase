@@ -1,17 +1,19 @@
-
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import KartuProduk from '../components/KartuProduk';
-import { WARNA } from '../constants/warna';
-import { DAFTAR_PRODUK } from '../data/produk';
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import KartuProduk from "../components/KartuProduk";
+import { WARNA } from "../constants/warna";
+import { DAFTAR_PRODUK } from "../data/produk";
+import BannerPromo from "../components/BannerPromo";
 
 export default function Beranda() {
   return (
-    <ScrollView
-      style={styles.layar}
-      contentContainerStyle={styles.isi}
-    >
+    <ScrollView style={styles.layar} contentContainerStyle={styles.isi}>
       <Text style={styles.sapaan}>Halo, selamat datang 👋</Text>
       <Text style={styles.judul}>Temukan produk favoritmu</Text>
+
+      <BannerPromo
+        judul="Diskon Akhir Pekan"
+        keterangan="Hemat hingga 30% untuk produk pilihan"
+      />
 
       <View style={styles.grid}>
         {DAFTAR_PRODUK.map((produk) => (
@@ -35,14 +37,14 @@ const styles = StyleSheet.create({
   },
   judul: {
     fontSize: 22,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: WARNA.teks,
     marginTop: 4,
     marginBottom: 16,
   },
   grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
   },
 });
