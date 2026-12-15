@@ -2,12 +2,14 @@ import { useState } from 'react';
 import {
   FlatList,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import BannerPromo from '../components/BannerPromo';
 import KartuProduk from '../components/KartuProduk';
 import { WARNA } from '../constants/warna';
 import { DAFTAR_PRODUK } from '../data/produk';
@@ -15,6 +17,13 @@ import { DAFTAR_PRODUK } from '../data/produk';
 export default function Beranda() {
   const [favorit, setFavorit] = useState([]);
   const [katakunci, setKataKunci] = useState('');
+  const [kategoriAktif, setKategoriAktif] = useState('semua');
+  const [urutTermurah, setUrutTermurah] = useState(false);
+
+  const daftarKategori = [
+    'semua',
+    ...new Set(DAFTAR_PRODUK.map((produk) => produk.category)),
+  ];
 
   function ubahFavorit(id) {
     if (favorit.includes(id)) {
@@ -24,15 +33,30 @@ export default function Beranda() {
     }
   }
 
-  const produkTampil = DAFTAR_PRODUK.filter((produk) =>
-    produk.title.toLowerCase().includes(katakunci.toLowerCase())
-  );
+  const produkTersaring = DAFTAR_PRODUK.filter((produk) => {
+    const cocokKata = produk.title
+      .toLowerCase()
+      .includes(katakunci.toLowerCase());
+    const cocokKategori =
+      kategoriAktif === 'semua' || produk.category === kategoriAktif;
+
+    return cocokKata && cocokKategori;
+  });
+
+  const produkTampil = urutTermurah
+    ? [...produkTersaring].sort((a, b) => a.price - b.price)
+    : produkTersaring;
 
   return (
     <View style={styles.layar}>
       <View style={styles.kepala}>
         <Text style={styles.sapaan}>Halo, selamat datang 👋</Text>
         <Text style={styles.judul}>Temukan produk favoritmu</Text>
+
+        <BannerPromo
+          judul="Diskon Akhir Pekan"
+          keterangan="Hemat hingga 30% untuk produk pilihan"
+        />
 
         <View style={styles.kotakCari}>
           <Ionicons name="search" size={20} color={WARNA.teksRedup} />
@@ -50,7 +74,54 @@ export default function Beranda() {
           )}
         </View>
 
-        <Text style={styles.jumlah}>{produkTampil.length} produk ditemukan</Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.daftarKategori}
+        >
+          {daftarKategori.map((kategori) => {
+            const aktif = kategoriAktif === kategori;
+            return (
+              <Pressable
+                key={kategori}
+                style={[styles.tombolKategori, aktif && styles.tombolKategoriAktif]}
+                onPress={() => setKategoriAktif(kategori)}
+              >
+                <Text
+                  style={[styles.teksKategori, aktif && styles.teksKategoriAktif]}
+                >
+                  {kategori}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        <View style={styles.barisInfo}>
+          <Text style={styles.jumlah}>{produkTampil.length} produk ditemukan</Text>
+
+          <Pressable
+            style={[
+              styles.tombolUrut,
+              urutTermurah && styles.tombolUrutAktif,
+            ]}
+            onPress={() => setUrutTermurah(!urutTermurah)}
+          >
+            <Ionicons
+              name="pricetag-outline"
+              size={14}
+              color={urutTermurah ? '#FFFFFF' : WARNA.utama}
+            />
+            <Text
+              style={[
+                styles.teksUrut,
+                urutTermurah && styles.teksUrutAktif,
+              ]}
+            >
+              Termurah
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       <FlatList
@@ -71,7 +142,7 @@ export default function Beranda() {
             <Ionicons name="search-outline" size={56} color={WARNA.garis} />
             <Text style={styles.judulKosong}>Produk tidak ditemukan</Text>
             <Text style={styles.teksKosong}>
-              Coba kata kunci lain, misalnya "watch" atau "apple".
+              Coba kata kunci atau kategori lain.
             </Text>
           </View>
         }
@@ -97,7 +168,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: WARNA.teks,
     marginTop: 4,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   kotakCari: {
     flexDirection: 'row',
@@ -108,6 +179,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: WARNA.garis,
     paddingHorizontal: 12,
+    marginTop: 12,
   },
   inputCari: {
     flex: 1,
@@ -115,11 +187,61 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: WARNA.teks,
   },
+  daftarKategori: {
+    gap: 8,
+    paddingTop: 12,
+  },
+  tombolKategori: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: WARNA.kartu,
+    borderWidth: 1,
+    borderColor: WARNA.garis,
+  },
+  tombolKategoriAktif: {
+    backgroundColor: WARNA.utama,
+    borderColor: WARNA.utama,
+  },
+  teksKategori: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: WARNA.teksRedup,
+    textTransform: 'capitalize',
+  },
+  teksKategoriAktif: {
+    color: '#FFFFFF',
+  },
+  barisInfo: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 12,
+    marginBottom: 12,
+  },
   jumlah: {
     fontSize: 13,
     color: WARNA.teksRedup,
-    marginTop: 12,
-    marginBottom: 12,
+  },
+  tombolUrut: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: WARNA.utamaMuda,
+  },
+  tombolUrutAktif: {
+    backgroundColor: WARNA.utama,
+  },
+  teksUrut: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: WARNA.utama,
+  },
+  teksUrutAktif: {
+    color: '#FFFFFF',
   },
   isiDaftar: {
     paddingHorizontal: 16,
