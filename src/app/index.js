@@ -11,7 +11,7 @@ import {
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import BannerPromo from '../components/BannerPromo';
-import KartuProduk from '../components/KartuProduk';
+import KartuProduk from '../components/KartuProduk';  
 import { LayarError, LayarMemuat } from '../components/LayarStatus';
 import { WARNA } from '../constants/warna';
 import { ambilDaftarProduk } from '../lib/api';
@@ -20,6 +20,7 @@ export default function Beranda() {
   const router = useRouter();
   const [daftarProduk, setDaftarProduk] = useState([]);
   const [memuat, setMemuat] = useState(true);
+  const [menyegarkan, setMenyegarkan] = useState(false);
   const [pesanError, setPesanError] = useState('');
   const [favorit, setFavorit] = useState([]);
   const [katakunci, setKataKunci] = useState('');
@@ -36,6 +37,20 @@ export default function Beranda() {
       setPesanError(error.message);
     } finally {
       setMemuat(false);
+    }
+  }
+
+  // Fungsi khusus untuk Pull to Refresh (tidak memunculkan layar memuat penuh)
+  async function segarkan() {
+    setMenyegarkan(true);
+    try {
+      const data = await ambilDaftarProduk();
+      setDaftarProduk(data);
+    } catch (error) {
+      // Tetap tampilkan data yang ada jika gagal menyegarkan
+      console.log('Gagal menyegarkan:', error.message);
+    } finally {
+      setMenyegarkan(false);
     }
   }
 
@@ -161,6 +176,8 @@ export default function Beranda() {
         numColumns={2}
         columnWrapperStyle={styles.barisKolom}
         contentContainerStyle={styles.isiDaftar}
+        refreshing={menyegarkan}
+        onRefresh={segarkan}
         renderItem={({ item }) => (
           <KartuProduk
             produk={item}

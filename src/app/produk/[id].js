@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Dimensions,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LayarError, LayarMemuat } from '../../components/LayarStatus';
 import { WARNA } from '../../constants/warna';
 import { ambilDetailProduk } from '../../lib/api';
+
+const LEBAR_LAYAR = Dimensions.get('window').width;
 
 export default function DetailProduk() {
   const { id } = useLocalSearchParams();
@@ -37,15 +46,31 @@ export default function DetailProduk() {
     return <LayarError pesan={pesanError} onCobaLagi={muatDetail} />;
   }
 
+  // Fallback ke thumbnail jika array images kosong
+  const daftarFoto =
+    produk.images && produk.images.length > 0
+      ? produk.images
+      : [produk.thumbnail];
+
   return (
     <ScrollView style={styles.layar} contentContainerStyle={styles.isi}>
-      <View style={styles.wadahGambar}>
-        <Image
-          source={{ uri: produk.thumbnail }}
-          style={styles.gambar}
-          resizeMode="contain"
-        />
-      </View>
+      {/* Latihan 2: Galeri Foto Horizontal dengan pagingEnabled */}
+      <ScrollView
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        style={styles.galeri}
+      >
+        {daftarFoto.map((urlGambar, indeks) => (
+          <View key={indeks} style={styles.wadahGambar}>
+            <Image
+              source={{ uri: urlGambar }}
+              style={styles.gambar}
+              resizeMode="contain"
+            />
+          </View>
+        ))}
+      </ScrollView>
 
       <View style={styles.panel}>
         <Text style={styles.kategori}>{produk.category}</Text>
@@ -79,7 +104,6 @@ export default function DetailProduk() {
   );
 }
 
-// Komponen kecil untuk satu baris informasi (label di kiri, nilai di kanan).
 function BarisInfo({ label, nilai }) {
   return (
     <View style={styles.barisInfo}>
@@ -96,14 +120,18 @@ const styles = StyleSheet.create({
   isi: {
     paddingBottom: 32,
   },
+  galeri: {
+    backgroundColor: WARNA.latarGambar,
+  },
   wadahGambar: {
+    width: LEBAR_LAYAR,
     backgroundColor: WARNA.latarGambar,
     paddingTop: 24,
     paddingBottom: 48,
     alignItems: 'center',
   },
   gambar: {
-    width: '70%',
+    width: '75%',
     aspectRatio: 1,
   },
   panel: {
